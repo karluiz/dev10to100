@@ -1,15 +1,17 @@
 import express from 'express';
 import { validateEmail, generateToken } from '../utils';
+import { users } from './users';
+import { sessions } from '../sessions';
 
 const router = express.Router();
 
 // Simple in-memory session store (not for production!)
-const sessions: Record<string, { userId: number; expiresAt: number }> = {};
 
 // Hardcoded users for the workshop (in real apps, use a database + bcrypt)
 const credentials: Record<string, { id: number; password: string }> = {
   'ana@example.com': { id: 1, password: 'password123' },
   'carlos@example.com': { id: 2, password: 'securepass' },
+  'maria@sub.example.com': { id: 3, password: 'mariapass' },
 };
 
 /**
@@ -65,8 +67,9 @@ router.get('/me', (req, res) => {
 
   // BUG: no expiry check — expired tokens still work
   const session = sessions[token];
+  const user = users.find(u => u.id === session.userId);
 
-  res.json({ userId: session.userId });
+  res.json({ userId: session.userId, name: user?.name, email: user?.email, role: user?.role });
 });
 
 export default router;
