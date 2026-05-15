@@ -47,6 +47,14 @@ export function isNonEmptyString(value: unknown): value is string {
 }
 
 /**
+ * Formats a date as ISO 8601 UTC string.
+ * Uses toISOString() to ensure consistent output regardless of server timezone.
+ */
+export function formatDate(date: Date): string {
+  return date.toISOString();
+}
+
+/**
  * Paginates an array.
  * BUG: page is 0-indexed here but the API treats it as 1-indexed.
  * Calling getPage(items, 1, 10) skips the first 10 items instead of returning them.
