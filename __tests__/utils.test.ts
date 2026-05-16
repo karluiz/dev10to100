@@ -9,8 +9,11 @@ describe('validateEmail', () => {
     expect(validateEmail('notanemail')).toBe(false);
   });
 
-  // TODO: este test falla — el bug de subdominios está en validateEmail
-  it.todo('should accept emails with subdomains (e.g. user@mail.example.com)');
+  it('should accept emails with subdomains (e.g. user@mail.example.com)', () => {
+    expect(validateEmail('user@mail.empresa.com')).toBe(true);
+    expect(validateEmail('user@a.b.c.com')).toBe(true);
+    expect(validateEmail('user@sub.domain.co.uk')).toBe(true);
+  });
 
   // TODO: agregar test para emails con caracteres especiales válidos
   it.todo('should accept emails with + in local part (e.g. user+tag@example.com)');
