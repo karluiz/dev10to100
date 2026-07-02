@@ -14,7 +14,7 @@ afterAll(async () => {
 
 describe("normalizeTags", () => {
   it("quita #, pasa a minúsculas, separa por coma/espacio y deduplica", () => {
-    expect(normalizeTags("#Bug, aprendizaje BUG")).toEqual(["bug", "aprendizaje"]);
+    expect(normalizeTags("#Bug, aprendizaje BUG, ##wip")).toEqual(["bug", "aprendizaje", "wip"]);
   });
 
   it("string vacío devuelve []", () => {

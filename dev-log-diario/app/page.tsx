@@ -12,6 +12,7 @@ function dayLabel(date: string): string {
     weekday: "long",
     day: "numeric",
     month: "long",
+    year: "numeric",
   });
   if (date === todayDate()) return `Hoy — ${formatted}`;
 

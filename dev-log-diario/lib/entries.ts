@@ -35,7 +35,7 @@ export function normalizeTags(raw: string): string[] {
     ...new Set(
       raw
         .split(/[,\s]+/)
-        .map((t) => t.replace(/^#/, "").trim().toLowerCase())
+        .map((t) => t.replace(/^#+/, "").trim().toLowerCase())
         .filter(Boolean),
     ),
   ];
