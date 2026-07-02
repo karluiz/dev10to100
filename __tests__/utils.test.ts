@@ -1,4 +1,4 @@
-import { validateEmail, formatFullName, generateToken, isNonEmptyString, getPage } from '../src/utils';
+import { validateEmail, formatFullName, generateToken, isNonEmptyString, getPage, formatDate } from '../src/utils';
 
 describe('validateEmail', () => {
   it('should accept a simple email', () => {
@@ -45,6 +45,20 @@ describe('isNonEmptyString', () => {
   it.todo('should return true for non-empty strings');
   it.todo('should return false for empty strings');
   it.todo('should return false for non-string values');
+});
+
+describe('formatDate', () => {
+  it('should return ISO 8601 UTC format regardless of server timezone', () => {
+    const date = new Date('2024-03-15T00:00:00.000Z');
+    expect(formatDate(date)).toBe('2024-03-15T00:00:00.000Z');
+  });
+
+  it('should be consistent across different timezone environments', () => {
+    const date = new Date('2024-12-31T23:59:59.000Z');
+    const result = formatDate(date);
+    expect(result).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(result).toBe('2024-12-31T23:59:59.000Z');
+  });
 });
 
 describe('getPage', () => {
