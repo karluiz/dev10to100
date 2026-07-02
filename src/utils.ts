@@ -10,13 +10,12 @@
  * incorrectly rejected. Can you spot why?
  */
 export function validateEmail(email: string): boolean {
-  // BUG: regex only allows one dot segment in the domain part
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const parts = email.split('@');
   if (parts.length !== 2) return false;
   const domain = parts[1];
   const domainParts = domain.split('.');
-  if (domainParts.length !== 2) return false; // ← bug: rejects sub.domain.com
+  if (domainParts.length < 2) return false;
   return emailRegex.test(email);
 }
 
