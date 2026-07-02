@@ -2,94 +2,100 @@
 
 **CleverIT Group · Workshop técnico de 1 día**
 
-Aprende a usar GitHub Copilot CLI como un agente que actúa, no solo sugiere: escribe código, hace commits, abre PRs y automatiza tareas — todo en lenguaje natural desde tu terminal.
+Repositorio oficial del workshop **dev10to100**. Aquí practicas GitHub Copilot CLI sobre una API realista (con bugs y tests incompletos a propósito), más material de curso para participantes e instructores.
 
 ---
 
-## Antes del workshop
+## Objetivo del repositorio
 
-Asegúrate de tener esto listo antes del día:
+Este proyecto combina:
 
-1. **Cuenta GitHub activa** (cualquier plan, Free funciona)
-2. **Node.js >= 18** — verificar: `node --version`
-3. **Git instalado** — verificar: `git --version`
-4. **Terminal de tu preferencia** (bash, zsh, PowerShell)
-5. **Copilot CLI instalado:**
+1. **Proyecto de práctica**: API REST en Node.js/TypeScript (`src/`) para laboratorios.
+2. **Material de formación**: guías por módulo (`docs/`), recursos de instructor (`instructor/`) y ejemplos de automatización (`scripts/`).
+
+---
+
+## Quickstart (5 minutos)
+
+```bash
+git clone https://github.com/karluiz/dev10to100
+cd dev10to100
+npm install
+copilot /login
+npm run dev
+```
+
+Verifica que la API esté arriba:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Respuesta esperada:
+
+```json
+{ "status": "ok", "timestamp": "..." }
+```
+
+---
+
+## Prerrequisitos
+
+- Cuenta GitHub activa
+- Node.js >= 18 (`node --version`)
+- Git (`git --version`)
+- Terminal (bash, zsh o PowerShell)
+- Copilot CLI instalado:
 
 ```bash
 # macOS / Linux
 curl -fsSL https://gh.io/copilot-install | bash
-# o via npm:
+# alternativa
 npm install -g @github/copilot
 
 # Windows
 npm install -g @github/copilot
 ```
 
-6. **Clonar este repo:**
-
-```bash
-git clone https://github.com/karluiz/dev10to100
-cd dev10to100
-npm install
-```
-
-7. **Autenticar el CLI:**
-
-```bash
-copilot /login
-```
-
 ---
 
-## Estructura del repo
+## Arquitectura del proyecto
 
-```
+```text
 dev10to100/
-├── src/                    # API Node.js/TypeScript de práctica
-│   ├── server.ts           # Entry point
-│   ├── utils.ts            # Funciones utilitarias (con bugs deliberados)
+├── src/
+│   ├── server.ts      # Crea app Express, middleware, rutas y 404 JSON
 │   ├── api/
-│   │   ├── users.ts        # Endpoints de usuarios
-│   │   └── auth.ts         # Endpoints de autenticación
-│   └── legacy/             # Código JS sin tipos (ejercicio Módulo 6)
-├── __tests__/              # Tests incompletos (ejercicio Módulos 1-2)
-├── docs/                   # Guías por módulo para participantes
-├── scripts/                # Scripts de automatización (ejercicio Módulo 4)
-├── instructor/             # Guía completa del instructor
-├── AGENTS.md               # Ejemplo de instrucciones para el agente
-└── docs/cheatsheet.md      # Comandos de referencia rápida
+│   │   ├── users.ts   # CRUD básico de usuarios (in-memory)
+│   │   └── auth.ts    # Login/logout/me con sesiones en memoria
+│   ├── utils.ts       # Helpers compartidos por rutas y tests
+│   └── legacy/        # JS legacy para ejercicio de migración (Módulo 6)
+├── __tests__/         # Jest + ts-jest (tests incompletos deliberadamente)
+├── docs/              # Guías de participantes por módulo
+├── instructor/        # Material del instructor
+├── scripts/           # Automatización y ejemplos de uso CLI
+└── AGENTS.md          # Convenciones de trabajo para agentes
 ```
 
----
-
-## Módulos del workshop
-
-| # | Módulo | Duración | Docs |
-|---|--------|----------|------|
-| 0 | Setup del entorno | 45 min | [→](docs/modulo-0-setup.md) |
-| 1 | Modo Interactivo: Fundamentos | 60 min | [→](docs/modulo-1-interactivo.md) |
-| 2 | Capacidades Agénticas Core | 75 min | [→](docs/modulo-2-agente.md) |
-| 3 | MCP y Extensibilidad | 60 min | [→](docs/modulo-3-mcp.md) |
-| 4 | Workflows Avanzados y Automatización | 60 min | [→](docs/modulo-4-automatizacion.md) |
-| 5 | Seguridad y Governance | 30 min | [→](docs/modulo-5-seguridad.md) |
-| 6 | Caso Real y Cierre | 60 min | [→](docs/modulo-6-caso-real.md) |
-
-📋 [Cheatsheet de comandos](docs/cheatsheet.md)
+**Nota:** La API usa almacenamiento en memoria (sin base de datos), ideal para iterar rápido durante el workshop.
 
 ---
 
-## Comandos del proyecto de práctica
+## Comandos útiles
 
 ```bash
-npm install          # Instalar dependencias
-npm test             # Ejecutar todos los tests
-npm run test:watch   # Tests en modo watch
-npm run dev          # Servidor en desarrollo (ts-node)
-npm run build        # Compilar TypeScript
+npm install             # Instalar dependencias
+npm run dev             # Levantar API con ts-node
+npm run build           # Compilar TypeScript -> dist/
+npm start               # Ejecutar versión compilada
+npm test                # Ejecutar test suite
+npm run test:coverage   # Tests con cobertura
+npm run test:watch      # Tests en modo watch
+npm run lint            # ESLint en src/**/*.ts
 ```
 
-Ejecutar un test específico:
+Tests focalizados:
+
 ```bash
 npx jest __tests__/utils.test.ts
 npx jest --testNamePattern="validateEmail"
@@ -97,23 +103,40 @@ npx jest --testNamePattern="validateEmail"
 
 ---
 
-## Sobre el proyecto de práctica
+## Bugs deliberados del laboratorio
 
-La API en `src/` tiene **bugs deliberados** para los ejercicios del workshop:
+La API contiene errores intencionales para practicar debugging, pruebas y fixes:
 
 | Archivo | Bug |
 |---------|-----|
-| `src/utils.ts` — `validateEmail` | Rechaza emails con subdominios (ej: `user@mail.example.com`) |
+| `src/utils.ts` — `validateEmail` | Rechaza emails con subdominios (`user@mail.example.com`) |
 | `src/utils.ts` — `getPage` | Paginación 0-indexed cuando la API espera 1-indexed |
-| `src/api/users.ts` — `GET /users` | Falla con error si la lista de usuarios está vacía |
-| `src/api/auth.ts` — `GET /auth/me` | No verifica si el token ha expirado |
+| `src/api/users.ts` — `GET /users` | Falla si la lista de usuarios queda vacía |
+| `src/api/auth.ts` — `GET /auth/me` | No valida expiración de token |
 
-Los tests en `__tests__/` están incompletos a propósito. Completarlos es parte del ejercicio.
+También hay tests incompletos en `__tests__/` (`it.todo` y casos comentados) que forman parte del ejercicio.
 
 ---
 
-## Prerrequisitos técnicos
+## Módulos del workshop
 
-- Git básico (commit, branch, PR)
-- Familiaridad con la terminal
-- Leer y entender código TypeScript/JavaScript básico (no hace falta escribirlo, el agente lo hace)
+| # | Módulo | Duración | Documento |
+|---|--------|----------|-----------|
+| 0 | Setup del entorno | 45 min | [docs/modulo-0-setup.md](docs/modulo-0-setup.md) |
+| 1 | Modo interactivo: fundamentos | 60 min | [docs/modulo-1-interactivo.md](docs/modulo-1-interactivo.md) |
+| 2 | Capacidades agénticas core | 75 min | [docs/modulo-2-agente.md](docs/modulo-2-agente.md) |
+| 3 | MCP y extensibilidad | 60 min | [docs/modulo-3-mcp.md](docs/modulo-3-mcp.md) |
+| 4 | Workflows avanzados y automatización | 60 min | [docs/modulo-4-automatizacion.md](docs/modulo-4-automatizacion.md) |
+| 5 | Seguridad y governance | 30 min | [docs/modulo-5-seguridad.md](docs/modulo-5-seguridad.md) |
+| 6 | Caso real y cierre | 60 min | [docs/modulo-6-caso-real.md](docs/modulo-6-caso-real.md) |
+
+Atajo: [Cheatsheet de comandos](docs/cheatsheet.md)
+
+---
+
+## Reglas para el workshop
+
+- No modificar `src/legacy/` salvo en el módulo específico de migración.
+- No “arreglar todo” al inicio: varios bugs están puestos intencionalmente.
+- No subir secretos ni `.env`.
+- No hacer push directo a `main`.

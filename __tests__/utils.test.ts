@@ -13,6 +13,10 @@ describe('validateEmail', () => {
     expect(validateEmail('user@mail.example.com')).toBe(true);
   });
 
+  it('should accept emails with multiple subdomain levels', () => {
+    expect(validateEmail('user@api.mail.example.com')).toBe(true);
+  });
+
   it('should reject emails with empty domain labels (e.g. user@mail..example.com)', () => {
     expect(validateEmail('user@mail..example.com')).toBe(false);
   });
