@@ -1,0 +1,33 @@
+name: Daily AI Summary
+
+on:
+  schedule:
+    - cron: '30 17 * * *'
+  workflow_dispatch:
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Generate summary with Copilot
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.PAT }}
+        run: |
+          copilot -p "Resume los cambios recientes del repositorio y escribe el resultado en summary.md" \
+            --allow-tool='shell(git:*)' \
+            --allow-tool=write \
+            --no-ask-user
+
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-ai-summary
+          path: summary.md
+          if-no-files-found: error
+          retention-days: 7
