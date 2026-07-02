@@ -103,7 +103,6 @@ La API en `src/` tiene **bugs deliberados** para los ejercicios del workshop:
 
 | Archivo | Bug |
 |---------|-----|
-| `src/utils.ts` — `validateEmail` | Rechaza emails con subdominios (ej: `user@mail.example.com`) |
 | `src/utils.ts` — `getPage` | Paginación 0-indexed cuando la API espera 1-indexed |
 | `src/api/users.ts` — `GET /users` | Falla con error si la lista de usuarios está vacía |
 | `src/api/auth.ts` — `GET /auth/me` | No verifica si el token ha expirado |
