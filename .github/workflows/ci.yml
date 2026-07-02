@@ -30,6 +30,37 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+
+      - name: Run AI code review
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.PAT }}
+        run: |
+          {
+            echo "# AI Review"
+            echo ""
+            echo "## Security"
+            copilot -p --deny-tool='write' --no-ask-user \
+              "Revisa los archivos TypeScript en src/ y lista cualquier problema de seguridad: injection, datos expuestos, autenticación faltante o débil. Sé específico con el archivo y número de línea."
+            echo ""
+            echo "## Test Coverage Gaps"
+            copilot -p --deny-tool='write' --no-ask-user \
+              "Analiza src/ y __tests__/. ¿Qué funciones públicas de src/ NO tienen tests? Lista solo las que faltan, ordenadas por prioridad."
+            echo ""
+            echo "## Complexity"
+            copilot -p --deny-tool='write' --no-ask-user \
+              "¿Hay funciones en src/ con lógica compleja o difícil de mantener? Lista las 3 que más se beneficiarían de refactoring."
+          } > ai-review.md
+
+      - name: Upload AI review artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-review
+          path: ai-review.md
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Run tests with coverage
         run: npm run test:coverage
 
