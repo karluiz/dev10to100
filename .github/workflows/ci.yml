@@ -38,16 +38,16 @@ jobs:
             echo "# AI Review"
             echo ""
             echo "## Security"
-            copilot -p --deny-tool='write' --no-ask-user \
-              "Revisa los archivos TypeScript en src/ y lista cualquier problema de seguridad: injection, datos expuestos, autenticación faltante o débil. Sé específico con el archivo y número de línea."
+            copilot -p "Revisa los archivos TypeScript en src/ y lista cualquier problema de seguridad: injection, datos expuestos, autenticación faltante o débil. Sé específico con el archivo y número de línea." \
+              --deny-tool='write' --no-ask-user
             echo ""
             echo "## Test Coverage Gaps"
-            copilot -p --deny-tool='write' --no-ask-user \
-              "Analiza src/ y __tests__/. ¿Qué funciones públicas de src/ NO tienen tests? Lista solo las que faltan, ordenadas por prioridad."
+            copilot -p "Analiza src/ y __tests__/. ¿Qué funciones públicas de src/ NO tienen tests? Lista solo las que faltan, ordenadas por prioridad." \
+              --deny-tool='write' --no-ask-user
             echo ""
             echo "## Complexity"
-            copilot -p --deny-tool='write' --no-ask-user \
-              "¿Hay funciones en src/ con lógica compleja o difícil de mantener? Lista las 3 que más se beneficiarían de refactoring."
+            copilot -p "¿Hay funciones en src/ con lógica compleja o difícil de mantener? Lista las 3 que más se beneficiarían de refactoring." \
+              --deny-tool='write' --no-ask-user
           } > ai-review.md
 
       - name: Upload AI review artifact
