@@ -53,7 +53,6 @@ npm run dev                                # Start server with ts-node
 
 | Location | Bug |
 |----------|-----|
-| `src/utils.ts` `validateEmail` | Rejects subdomain emails (`user@mail.example.com`) |
 | `src/utils.ts` `getPage` | 0-indexed but API treats page as 1-indexed |
 | `src/api/users.ts` `GET /users` | Crashes if users array is empty |
 | `src/api/auth.ts` `GET /auth/me` | Does not check token expiry |
