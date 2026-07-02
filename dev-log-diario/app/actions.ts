@@ -25,7 +25,7 @@ export async function saveEntry(
 ): Promise<SaveState> {
   const parsed = schema.safeParse({
     content: formData.get("content"),
-    tags: formData.get("tags"),
+    tags: formData.get("tags") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0].message };

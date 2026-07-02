@@ -48,4 +48,10 @@ describe("saveEntry", () => {
     expect(await db.collection("entries").countDocuments()).toBe(1);
     expect((await getTodayEntry())?.content).toBe("v2");
   });
+
+  it("tolera formulario sin campo tags", async () => {
+    const res = await saveEntry({ ok: true }, form({ content: "sin tags" }));
+    expect(res).toEqual({ ok: true });
+    expect((await getTodayEntry())?.tags).toEqual([]);
+  });
 });
