@@ -8,12 +8,17 @@ describe('GET /users', () => {
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  // TODO: este test expone el bug — descomentar y hacer que pase
-  // it('should return empty array when there are no users', async () => {
-  //   const res = await request(app).get('/users');
-  //   expect(res.status).toBe(200);
-  //   expect(res.body).toEqual([]);
-  // });
+  it('should return 200 with empty array when there are no users', async () => {
+    // DELETE all users first to reproduce the bug
+    const list = await request(app).get('/users');
+    for (const user of list.body) {
+      await request(app).delete(`/users/${user.id}`);
+    }
+
+    const res = await request(app).get('/users');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
 
   it.todo('should support pagination via ?page=1&pageSize=2');
 });
@@ -29,10 +34,44 @@ describe('GET /users/:id', () => {
 });
 
 describe('POST /users', () => {
-  // TODO: todos estos tests están pendientes de implementar
-  it.todo('should create a user with valid data');
-  it.todo('should reject a user without email');
-  it.todo('should reject a duplicate email');
+  it('should create a user with valid data', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ name: 'Test User', email: 'test@example.com' });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ name: 'Test User', email: 'test@example.com', role: 'user' });
+  });
+
+  it('should reject a request without name', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ email: 'noname@example.com' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/name/i);
+  });
+
+  it('should reject a request without email', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ name: 'No Email' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/email/i);
+  });
+
+  it('should reject an invalid email format', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ name: 'Bad Email', email: 'not-an-email' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/email/i);
+  });
+
+  it('should reject a duplicate email', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ name: 'Dup', email: 'ana@example.com' });
+    expect(res.status).toBe(409);
+  });
 });
 
 describe('GET /health', () => {
