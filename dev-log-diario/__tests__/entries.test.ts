@@ -47,3 +47,13 @@ describe("getEntries", () => {
     expect((await getEntries({ tag: "bug" })).map((e) => e.date)).toEqual(["2026-07-01"]);
   });
 });
+
+describe("getDb", () => {
+  it("se recupera cuando Mongo vuelve a estar disponible", async () => {
+    await closeDb();
+    process.env.MONGODB_URI = "mongodb://localhost:27099/devlog_test"; // puerto cerrado
+    await expect(getDb()).rejects.toThrow();
+    process.env.MONGODB_URI = "mongodb://localhost:27017/devlog_test";
+    await expect(getDb()).resolves.toBeDefined();
+  });
+});

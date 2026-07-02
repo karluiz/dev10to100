@@ -29,15 +29,22 @@ async function connect(): Promise<Db> {
   return db;
 }
 
-/** Devuelve la base de datos, conectando la primera vez. */
+/**
+ * Devuelve la base de datos, conectando la primera vez. Si la conexión
+ * falla se limpia la cache, para que el siguiente intento (p.ej. el
+ * usuario levanta mongod y pulsa "Reintentar") vuelva a conectar.
+ */
 export function getDb(): Promise<Db> {
-  globalForMongo._mongoPromise ??= connect();
+  globalForMongo._mongoPromise ??= connect().catch((e: unknown) => {
+    globalForMongo._mongoPromise = undefined;
+    throw e;
+  });
   return globalForMongo._mongoPromise;
 }
 
-/** Cierra la conexión (solo lo usan los tests). */
+/** Cierra la conexión (solo lo usan los tests). No lanza si la conexión falló. */
 export async function closeDb(): Promise<void> {
-  await globalForMongo._mongoPromise;
+  await globalForMongo._mongoPromise?.catch(() => undefined);
   await globalForMongo._mongoClient?.close();
   globalForMongo._mongoClient = undefined;
   globalForMongo._mongoPromise = undefined;
