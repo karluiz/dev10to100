@@ -5,9 +5,6 @@
 
 /**
  * Validates an email address.
- *
- * Known issue: subdomain emails (e.g., user@mail.example.com) are
- * incorrectly rejected. Can you spot why?
  */
 export function validateEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,6 +13,7 @@ export function validateEmail(email: string): boolean {
   const domain = parts[1];
   const domainParts = domain.split('.');
   if (domainParts.length < 2) return false;
+  if (domainParts.some((part) => part.length === 0)) return false;
   return emailRegex.test(email);
 }
 

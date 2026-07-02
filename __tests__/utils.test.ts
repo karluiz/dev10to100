@@ -13,6 +13,10 @@ describe('validateEmail', () => {
     expect(validateEmail('user@mail.example.com')).toBe(true);
   });
 
+  it('should reject emails with empty domain labels (e.g. user@mail..example.com)', () => {
+    expect(validateEmail('user@mail..example.com')).toBe(false);
+  });
+
   // TODO: agregar test para emails con caracteres especiales válidos
   it.todo('should accept emails with + in local part (e.g. user+tag@example.com)');
 });
