@@ -1,5 +1,5 @@
 import express from 'express';
-import { getPage } from '../utils';
+import { getPage, validateEmail, isNonEmptyString } from '../utils';
 
 const router = express.Router();
 
@@ -21,10 +21,6 @@ router.get('/', (req, res) => {
   const page = parseInt(req.query.page as string) || 1;
   const pageSize = parseInt(req.query.pageSize as string) || 10;
 
-  // BUG: accessing [0] without checking if array is empty
-  const firstUser = users[0].name; // ← throws if users is empty
-  console.log(`Fetching users, first user: ${firstUser}`);
-
   const paginated = getPage(users, page, pageSize);
   res.json(paginated);
 });
@@ -45,12 +41,31 @@ router.get('/:id', (req, res) => {
 
 /**
  * POST /users
- * Missing: input validation, duplicate email check
+ * Creates a new user.
+ * @returns 400 if name or email is missing or email format is invalid
+ * @returns 409 if a user with the same email already exists
+ * @returns 201 with the created user on success
  */
 router.post('/', (req, res) => {
   const { name, email, role } = req.body;
 
-  // Missing validation — any input is accepted
+  if (!isNonEmptyString(name)) {
+    return res.status(400).json({ error: 'name is required' });
+  }
+
+  if (!isNonEmptyString(email)) {
+    return res.status(400).json({ error: 'email is required' });
+  }
+
+  if (!validateEmail(email)) {
+    return res.status(400).json({ error: 'Invalid email format' });
+  }
+
+  const duplicate = users.find(u => u.email === email);
+  if (duplicate) {
+    return res.status(409).json({ error: 'A user with this email already exists' });
+  }
+
   const newUser = { id: nextId++, name, email, role: role || 'user' };
   users.push(newUser);
 
